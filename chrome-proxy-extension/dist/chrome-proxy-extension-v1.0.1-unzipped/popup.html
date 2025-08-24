@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页请求代理设置</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>网页请求代理</h1>
+            <div class="header-right">
+                <div class="status">
+                    <span id="statusText">插件已启用</span>
+                    <div class="status-indicator" id="statusIndicator"></div>
+                </div>
+                <button id="headerManageBtn" class="btn header-manage-btn" title="打开全功能管理页面">
+                    📊 管理
+                </button>
+            </div>
+        </div>
+
+        <div class="add-rule-section">
+            <div class="quick-access-section">
+                <h4>🚀 快速访问</h4>
+                <button id="quickManageBtn" class="btn quick-manage-btn" title="打开全功能规则管理页面">
+                    📊 完整管理页面
+                </button>
+                <p class="quick-access-hint">在新标签页中打开完整的规则管理界面，支持搜索、分页、批量操作等高级功能</p>
+            </div>
+            
+            <h3>添加新规则</h3>
+            <form id="addRuleForm">
+                <div class="form-group">
+                    <label for="ruleName">规则名称:</label>
+                    <input type="text" id="ruleName" name="ruleName" placeholder="例如: 代理API请求" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="domain">拦截域名:</label>
+                    <input type="text" id="domain" name="domain" placeholder="例如: flowmore.pingpingx.com">
+                    <small>指定要拦截的域名（可选）</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="path">拦截路径:</label>
+                    <input type="text" id="path" name="path" placeholder="例如: /api/flowmore/flowmore-data-center/v1/front/order/activity/pageQuery">
+                    <small>指定要拦截的路径（可选，支持包含匹配）</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="targetDomain">目标代理域名:</label>
+                    <input type="text" id="targetDomain" name="targetDomain" placeholder="例如: flowmore2.pingpongx.com">
+                    <small>代理到的目标域名，路径将保持不变</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>代理类型:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="proxyType" value="redirect" checked>
+                            <span class="radio-mark"></span>
+                            重定向到其他域名
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="proxyType" value="response">
+                            <span class="radio-mark"></span>
+                            返回自定义响应
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="responseContentGroup" style="display: none;">
+                    <label for="responseContent">响应内容 (JSON格式):</label>
+                    <textarea id="responseContent" name="responseContent" rows="6" placeholder='例如: {"success": true, "data": {"userId": 123, "userName": "测试用户"}}'></textarea>
+                    <small>请输入有效的JSON格式响应内容</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="enableRule" checked>
+                        <span class="checkmark"></span>
+                        立即启用此规则
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">添加规则</button>
+            </form>
+        </div>
+
+        <div class="rules-section">
+            <div class="rules-header">
+                <h3>当前规则</h3>
+                <div class="rules-count-and-manage">
+                    <div class="rules-count">
+                        <span id="rulesCount">0</span> 条规则
+                    </div>
+                    <button id="manageRulesBtn" class="btn manage-link" title="打开规则管理页面">
+                        📊 管理规则
+                    </button>
+                </div>
+            </div>
+            
+            <div id="rulesList" class="rules-list">
+                <div class="no-rules" id="noRules">
+                    <p>暂无代理规则</p>
+                    <p class="hint">添加规则来开始代理网页请求</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="manageRulesMainBtn" class="btn btn-primary manage-main-btn">
+                📊 规则管理
+            </button>
+            <button id="exportRules" class="btn btn-secondary">导出配置</button>
+            <button id="importRules" class="btn btn-secondary">导入配置</button>
+            <input type="file" id="importFile" accept=".json" style="display: none;">
+        </div>
+
+        <div class="footer">
+            <p class="version">版本 1.0.0</p>
+            <p class="help">
+                <span>使用帮助:</span>
+                <a href="#" id="helpLink">查看说明</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 编辑规则弹窗 -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close edit-close">&times;</span>
+            <h2>编辑代理规则</h2>
+            <form id="editRuleForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editRuleId" name="editRuleId">
+                    
+                    <div class="form-group">
+                        <label for="editRuleName">规则名称:</label>
+                        <input type="text" id="editRuleName" name="editRuleName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editDomain">拦截域名:</label>
+                        <input type="text" id="editDomain" name="editDomain">
+                        <small>指定要拦截的域名（可选）</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPath">拦截路径:</label>
+                        <input type="text" id="editPath" name="editPath">
+                        <small>指定要拦截的路径（可选，支持包含匹配）</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>代理类型:</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="editProxyType" value="redirect" checked>
+                                <span class="radio-mark"></span>
+                                重定向到其他域名
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="editProxyType" value="response">
+                                <span class="radio-mark"></span>
+                                返回自定义响应
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="editTargetDomainGroup">
+                        <label for="editTargetDomain">目标代理域名:</label>
+                        <input type="text" id="editTargetDomain" name="editTargetDomain">
+                        <small>代理到的目标域名，路径将保持不变</small>
+                    </div>
+                    
+                    <div class="form-group" id="editResponseContentGroup" style="display: none;">
+                        <label for="editResponseContent">响应内容 (JSON格式):</label>
+                        <textarea id="editResponseContent" name="editResponseContent" rows="6"></textarea>
+                        <small>请输入有效的JSON格式响应内容</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="editEnableRule">
+                            <span class="checkmark"></span>
+                            启用此规则
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary edit-cancel">取消</button>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 帮助弹窗 -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>使用说明</h2>
+            <div class="help-content">
+                <h4>规则配置格式:</h4>
+                <ul>
+                    <li><strong>拦截域名</strong>: 指定要拦截的域名（如: example.com）</li>
+                    <li><strong>拦截路径</strong>: 指定要拦截的路径（如: /api/v1）</li>
+                    <li><strong>目标代理域名</strong>: 代理到的目标域名</li>
+                </ul>
+                
+                <h4>示例:</h4>
+                <div class="example">
+                    <p><strong>拦截域名:</strong> flowmore.pingpingx.com</p>
+                    <p><strong>拦截路径:</strong> /api/flowmore/flowmore-data-center</p>
+                    <p><strong>目标域名:</strong> flowmore2.pingpongx.com</p>
+                    <p><strong>效果:</strong> 将 flowmore.pingpingx.com 替换为 flowmore2.pingpongx.com，路径保持不变</p>
+                </div>
+                
+                <h4>注意事项:</h4>
+                <ul>
+                    <li>域名和路径至少需要填写一个</li>
+                    <li>规则按添加顺序执行</li>
+                    <li>可以随时启用/禁用规则</li>
+                    <li>配置会自动保存到Chrome存储中</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

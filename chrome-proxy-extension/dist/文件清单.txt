@@ -1,0 +1,31 @@
+Chrome代理插件 v1.0.1 文件清单
+================================
+
+ZIP安装包:
+- chrome-proxy-extension-v1.0.1.zip ( 36K)
+
+解压安装目录:
+- chrome-proxy-extension-v1.0.1-unzipped/
+
+插件文件:
+./background.js
+./icons/icon.svg
+./icons/icon128.png
+./icons/icon16.png
+./icons/icon32.png
+./icons/icon48.png
+./manage.css
+./manage.html
+./manage.js
+./manifest.json
+./popup.css
+./popup.html
+./popup.js
+
+构建信息:
+- 构建时间: 2025年 8月24日 星期日 12时43分16秒 CST
+- 构建环境: Darwin 23.4.0
+- 插件版本: 1.0.1
+
+MD5校验:
+MD5 (chrome-proxy-extension-v1.0.1.zip) = 34fa0c7913fb16493feff5c63585af16
